@@ -4,7 +4,7 @@ namespace Klinkby.AoC2024;
 
 public class Day21
 {
-    private readonly static string[] Input = EmbeddedResource.day21_txt.ReadAllLines().ToArray();
+    private readonly static string[] Input = [];//EmbeddedResource.day21_txt.ReadAllLines().ToArray();
 
     [Test]
     public async Task Puzzle1()

@@ -19,7 +19,7 @@ public partial class Day04
                 StreamRectangle(horizontal),
                 StreamRectangle(vertical),
                 StreamRhumbus(horizontal),
-                StreamRhumbus(horizontal.Reverse().ToArray())
+                StreamRhumbus(Enumerable.Reverse(horizontal).ToArray())
             }
             .Select(stream => stream.ToArray())
             .Sum(text => XmasFinder().Count(text) + SamxFinder().Count(text));
@@ -32,12 +32,12 @@ public partial class Day04
         return m.SelectMany(line => line.Concat("\n"));
     }
 
-    private static IEnumerable<char> StreamRhumbus(IReadOnlyList<IReadOnlyList<char>> m)
+    private static IEnumerable<char> StreamRhumbus(char[][] m)
     {
-        return Enumerable.Range(-m[0].Count, 2 * m[0].Count)
+        return Enumerable.Range(-m[0].Length, 2 * m[0].Length)
             .SelectMany(x =>
                 m.Select((line, y) =>
-                    x + y >= 0 && x + y < m[0].Count ? line[x + y] : ' ').Concat("\n"));
+                    x + y >= 0 && x + y < m[0].Length ? line[x + y] : ' ').Concat("\n"));
     }
 
     [GeneratedRegex("XMAS",

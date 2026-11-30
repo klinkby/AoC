@@ -62,7 +62,7 @@ public partial class Day05
             let page = pages[i]
             let pagesAfter = pages[(i + 1)..]
             where ruleMap.TryGetValue(page, out rules)
-            select pagesAfter.Intersect(rules).Any();
+            select pagesAfter.Intersect(rules!).Any();
 
         return pageOk.All(x => !x);
     }

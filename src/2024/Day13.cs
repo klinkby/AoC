@@ -35,12 +35,14 @@ public partial class Day13
 
     private static (long A, long B)? SolvePushes(Machine machine)
     {
+#pragma warning disable CA1814
         var pushes = Matrix<double>.Build.DenseOfArray(new double[,]
             {
                 { machine.A.X, machine.B.X },
                 { machine.A.Y, machine.B.Y }
             }).Solve(
-                Vector<double>.Build.DenseOfArray(
+#pragma warning restore CA1814
+            Vector<double>.Build.DenseOfArray(
                 [
                     machine.PrizeX, 
                     machine.PrizeY
