@@ -10,7 +10,7 @@ public sealed class Day01
     [Theory, InlineData(687028804)]
     public void Puzzle1(long expected)
     {
-        var product = MultipleTopOrderedCreates(-1);
+        var product = MultiplyTopOrderedCreates(-1);
 
         Assert.Equal(expected, product);
     }
@@ -18,12 +18,12 @@ public sealed class Day01
     [Theory, InlineData(312967830)]
     public void Puzzle2(long expected)
     {
-        long product = MultipleTopOrderedCreates(1);
+        long product = MultiplyTopOrderedCreates(1);
 
         Assert.Equal(expected, product);
     }
     
-    private static long MultipleTopOrderedCreates(int direction)
+    private static long MultiplyTopOrderedCreates(int direction)
     {
         List<long> containers = new();
 
