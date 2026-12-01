@@ -42,7 +42,7 @@ public sealed class Day01
             .Select(x => (Id: x.Key, Count: x.Count()))
             .OrderBy(x => direction * x.Count)
             .Take(Top)
-            .Aggregate((long)1, (acc, x) => acc * x.Id);
+            .Aggregate(1L, (acc, x) => acc * x.Id);
         
         return product;
     }
