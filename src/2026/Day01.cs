@@ -1,60 +1,44 @@
 namespace Klinkby.AoC2026;
 
 /// <summary>
-///     Day 1: 
+///     Day 1: Dusty Shed
 /// </summary>
 public sealed class Day01
 {
-    const long StartPosition = 50;
-    const long DialSteps = 100;
-
-    [Theory, InlineData(1021)]
+    private const int Top = 3;
+    
+    [Theory, InlineData(687028804)]
     public void Puzzle1(long expected)
     {
-        const long countPosition = 0;
-        long position = StartPosition;
-        using Stream stream = EmbeddedResource.day01_txt.GetStream();
-        
-        long password = stream.ReadAggregate('\n', text =>
-        {
-            int value = ParseValue(text);
-            position = (position + value) % DialSteps;
-            return countPosition == position ? 1 : 0;
-        });
-        
-        Assert.Equal(expected, password);
+        var product = MultipleTopOrderedCreates(-1);
+
+        Assert.Equal(expected, product);
     }
-    
-    [Theory, InlineData(5933)]
+
+    [Theory, InlineData(312967830)]
     public void Puzzle2(long expected)
     {
-        long dialPosition = StartPosition;
-        using Stream stream = EmbeddedResource.day01_txt.GetStream();
+        long product = MultipleTopOrderedCreates(1);
 
-        long password = stream.ReadAggregate('\n', text =>
-        {
-            int value = ParseValue(text);
-            bool wasZero = dialPosition == 0;
-
-            long newPosition = dialPosition + value;
-            long nextPosition = Math.DivRem(newPosition, DialSteps, out dialPosition /* = remainder */);
-
-            if (dialPosition < 0) dialPosition += DialSteps;
-            return (wasZero, newPosition) switch
-            {
-                (true, _) => Math.Abs(newPosition) / DialSteps,
-                (_, 0) => 1,
-                (_, > 0) => nextPosition,
-                (_, < 0) => 1 + Math.Abs(newPosition) / DialSteps
-            };
-        });
-        
-        Assert.Equal(expected, password);
+        Assert.Equal(expected, product);
     }
-
-    private static int ParseValue(ReadOnlySpan<char> line)
+    
+    private static long MultipleTopOrderedCreates(int direction)
     {
-        int value = int.Parse(line[1..], CultureInfo.InvariantCulture);
-        return line[0] == 'L' ? -value : value;
+        using Stream stream = EmbeddedResource.day01_txt.GetStream();
+        List<long> containers = new();
+        foreach (ReadOnlySpan<char> line in stream.ReadSplit('\n'))
+        {
+            int id = int.Parse(line, CultureInfo.InvariantCulture);
+            containers.Add(id);
+        }
+        
+        var product = containers
+            .GroupBy(x => x)
+            .Select(x => (Id: x.Key, Count: x.Count()))
+            .OrderBy(x => direction * x.Count)
+            .Take(Top)
+            .Aggregate((long)1, (acc, x) => acc * x.Id);
+        return product;
     }
 }
