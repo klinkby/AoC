@@ -25,20 +25,25 @@ public sealed class Day01
     
     private static long MultipleTopOrderedCreates(int direction)
     {
-        using Stream stream = EmbeddedResource.day01_txt.GetStream();
         List<long> containers = new();
-        foreach (ReadOnlySpan<char> line in stream.ReadSplit('\n'))
+
+        using (Stream stream = EmbeddedResource.day01_txt.GetStream())
         {
-            int id = int.Parse(line, CultureInfo.InvariantCulture);
-            containers.Add(id);
+            foreach (ReadOnlySpan<char> line in stream.ReadSplit('\n'))
+            {
+                int id = int.Parse(line, CultureInfo.InvariantCulture);
+                containers.Add(id);
+            }
         }
         
         var product = containers
+            .AsValueEnumerable()
             .GroupBy(x => x)
             .Select(x => (Id: x.Key, Count: x.Count()))
             .OrderBy(x => direction * x.Count)
             .Take(Top)
             .Aggregate((long)1, (acc, x) => acc * x.Id);
+        
         return product;
     }
 }
