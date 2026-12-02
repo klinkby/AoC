@@ -1,6 +1,5 @@
-using System.Buffers;
 using System.Diagnostics;
-using System.Text;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Klinkby.AoC2026.Utils;
 
@@ -10,33 +9,84 @@ internal static class StreamExtensions
     extension(Stream stream)
     {
         /// <summary>
-        ///     Reads the (seekable, Latin-1) stream into a pooled buffer and enumerates the tokens between <paramref name="splitter" />.
-        ///     Allocation-free once the pool is warm. Use with <c>foreach</c>, which returns the buffer.
+        ///     Reads the UTF-8 stream forward-only through the caller's <paramref name="buffer" /> (e.g. <c>stackalloc</c>) and
+        ///     parses the tokens between <paramref name="delimiter" />, or every single byte as a token if it is <c>null</c>.
+        ///     Allocation-free; a token and its delimiter must fit in the buffer. Numbers ignore surrounding white space (e.g. <c>\r</c>).
         /// </summary>
-        public SplitEnumerator ReadSplit(char splitter)
+        [SuppressMessage("Reliability", "CA2000", Justification = "Ownership transfers to ValueEnumerable; Dispose is a no-op")]
+        public ValueEnumerable<ParseEnumerator<T>, T> Enumerate<T>(Span<byte> buffer, char? delimiter = '\n')
+            where T : IUtf8SpanParsable<T>
         {
-            int length = checked((int)(stream.Length - stream.Position));
-            byte[] bytes = ArrayPool<byte>.Shared.Rent(length);
-            char[] chars = ArrayPool<char>.Shared.Rent(length);
-            stream.ReadExactly(bytes, 0, length);
-            Encoding.Latin1.GetChars(bytes.AsSpan(0, length), chars);
-            ArrayPool<byte>.Shared.Return(bytes);
-            // Inputs end with a newline: trim it so there is no trailing empty token
-            return new(chars, chars.AsSpan(0, length).TrimEnd(splitter), splitter);
+            if (delimiter is { } value && !char.IsAscii(value))
+                throw new ArgumentException("Delimiter must be ASCII.", nameof(delimiter));
+            return new(new(stream, buffer, (byte?)delimiter));
         }
     }
 
-    internal ref struct SplitEnumerator(char[] buffer, ReadOnlySpan<char> text, char splitter) : IDisposable
+    internal ref struct ParseEnumerator<T>(Stream stream, Span<byte> buffer, byte? delimiter) : IValueEnumerator<T>
+        where T : IUtf8SpanParsable<T>
     {
-        private MemoryExtensions.SpanSplitEnumerator<char> _ranges = text.Split(splitter);
+        private readonly Span<byte> _buffer = buffer;
+        private int _start;
+        private int _end;
+        private bool _endOfStream;
 
-        public readonly ReadOnlySpan<char> Current
+        public bool TryGetNext(out T current)
         {
-            get => field[_ranges.Current].TrimEnd('\r');
-        } = text;
+            while (true)
+            {
+                ReadOnlySpan<byte> unread = _buffer[_start.._end];
+                // Token length and the bytes it consumes (incl. delimiter); -1 when no complete token is buffered
+                (int length, int consumed) = delimiter switch
+                {
+                    _ when unread.IsEmpty => (-1, 0),
+                    null => (1, 1),
+                    { } value when unread.IndexOf(value) is var index and >= 0 => (index, index + 1),
+                    _ when _endOfStream => (unread.Length, unread.Length),
+                    _ => (-1, 0)
+                };
 
-        public readonly SplitEnumerator GetEnumerator() => this;
-        public bool MoveNext() => _ranges.MoveNext();
-        public readonly void Dispose() => ArrayPool<char>.Shared.Return(buffer);
+                if (length >= 0)
+                {
+                    current = T.Parse(unread[..length], CultureInfo.InvariantCulture);
+                    _start += consumed;
+                    return true;
+                }
+
+                if (_endOfStream)
+                {
+                    current = default!;
+                    return false;
+                }
+
+                // No complete token: move the partial one to the front and read more
+                unread.CopyTo(_buffer);
+                (_start, _end) = (0, unread.Length);
+                if (_end == _buffer.Length)
+                    throw new InvalidOperationException("Token does not fit in the buffer.");
+
+                int read = stream.Read(_buffer[_end..]);
+                _endOfStream = read == 0;
+                _end += read;
+            }
+        }
+
+        public readonly bool TryGetNonEnumeratedCount(out int count)
+        {
+            count = 0;
+            return false;
+        }
+
+        public readonly bool TryGetSpan(out ReadOnlySpan<T> span)
+        {
+            span = default;
+            return false;
+        }
+
+        public readonly bool TryCopyTo(scoped Span<T> destination, Index offset) => false;
+
+        public readonly void Dispose()
+        {
+        }
     }
 }

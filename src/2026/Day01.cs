@@ -25,19 +25,8 @@ public sealed class Day01
     
     private static long MultiplyTopOrderedCreates(int direction)
     {
-        List<long> containers = new();
-
-        using (Stream stream = EmbeddedResource.day01_txt.GetStream())
-        {
-            foreach (ReadOnlySpan<char> line in stream.ReadSplit('\n'))
-            {
-                int id = int.Parse(line, CultureInfo.InvariantCulture);
-                containers.Add(id);
-            }
-        }
-        
-        var product = containers
-            .AsValueEnumerable()
+        using var stream = EmbeddedResource.day01_txt.GetStream();
+        var product = stream.Enumerate<int>(stackalloc byte[256])
             .GroupBy(x => x)
             .Select(x => (Id: x.Key, Count: x.Count()))
             .OrderBy(x => direction * x.Count)
