@@ -7,8 +7,8 @@ public sealed class Day05
 {
     private static readonly string Input = EmbeddedResource.day05_txt.GetReader().ReadLine()!;
 
-    [Theory, InlineData(3, 28566)]
-    public void Puzzle1(int turnCount, int expected)
+    [Theory, InlineData(28566)]
+    public void Puzzle1(int expected)
     {
         var buttons = ParseButtons(Input);
         Assert.Equal(expected, SumReachable(buttons, maxTurns: 3));
