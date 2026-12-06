@@ -8,10 +8,10 @@ public sealed class Day04
     [Theory, InlineData(8029)]
     public void Puzzle1(int expected)
     {
-        using var reader = EmbeddedResource.day04_txt.GetReader();
+        using var stream = EmbeddedResource.day04_txt.GetStream();
         int sum = 0;
-        while (reader.ReadLine() is { } text)
-            sum += MinPatternWidth(text);
+        foreach (var text in stream.Enumerate(stackalloc byte[64]))
+            sum += MinPatternWidth(text.Span);
 
         Assert.Equal(expected, sum);
     }

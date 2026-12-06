@@ -8,12 +8,10 @@ public sealed class Day02
     private const string Route = "roygbv";
     private const char Start = 'r';
 
-    private readonly string _program = Start + EmbeddedResource.day02_txt.GetReader().ReadLine();
-    
     [Theory, InlineData(3582)]
     public void Puzzle1(long expected)
     {
-        List<int> indices = GetIndices(_program);
+        List<int> indices = GetIndices();
         var sum = SumDistance(indices);
         
         Assert.Equal(expected, sum);
@@ -22,7 +20,7 @@ public sealed class Day02
     [Theory, InlineData(5695)]
     public void Puzzle2(long expected)
     {
-        List<int> indices = GetIndices(_program);
+        List<int> indices = GetIndices();
 
         indices.Sort((x, y) => y - x);
 
@@ -31,13 +29,17 @@ public sealed class Day02
         Assert.Equal(expected, sum);
     }
     
-    private static List<int> GetIndices(ReadOnlySpan<char> program) => 
-        [
-            with(capacity: program.Length),
-            ..program
-                .AsValueEnumerable()
-                .Select(ch => Route.IndexOf(ch, StringComparison.Ordinal))
-        ];
+    private static List<int> GetIndices()
+    {
+        List<int> indices = [with(capacity: 1000), Route.IndexOf(Start, StringComparison.Ordinal)];
+        using var stream = EmbeddedResource.day02_txt.GetStream();
+        var lines = stream.Enumerate(stackalloc byte[indices.Capacity]);
+        foreach (var line in lines)
+        foreach (var ch in line.Span)
+            indices.Add(Route.IndexOf(ch, StringComparison.Ordinal));
+
+        return indices;
+    }
 
     private static int SumDistance(List<int> indices) =>
         indices

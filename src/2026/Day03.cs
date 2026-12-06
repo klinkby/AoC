@@ -25,9 +25,10 @@ public sealed class Day03
     {
         List<BitArray> grid = [with(capacity: 142)];
         var squares = 0;
-        using var reader = EmbeddedResource.day03_txt.GetReader();
-        while (reader.ReadLine() is { } line)
+        using var stream = EmbeddedResource.day03_txt.GetStream();
+        foreach (var memory in stream.Enumerate(stackalloc byte[grid.Capacity]))
         {
+            var line = memory.Span;
             var row = new BitArray(line.Length);
             grid.Add(row);
             for (var x = 0; x < line.Length; x++)

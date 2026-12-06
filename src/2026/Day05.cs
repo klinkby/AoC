@@ -5,19 +5,17 @@ namespace Klinkby.AoC2026;
 /// </summary>
 public sealed class Day05
 {
-    private static readonly string Input = EmbeddedResource.day05_txt.GetReader().ReadLine()!;
-
     [Theory, InlineData(28566)]
     public void Puzzle1(int expected)
     {
-        var buttons = ParseButtons(Input);
+        var buttons = ParseButtons();
         Assert.Equal(expected, SumReachable(buttons, maxTurns: 3));
     }
     
     [Theory, InlineData(40567454)]
     public void Puzzle2(int expected)
     {
-        var buttons = ParseButtons(Input);
+        var buttons = ParseButtons();
         Assert.Equal(expected, SumReachable(buttons, maxValue: 9999));
     }
 
@@ -47,18 +45,21 @@ public sealed class Day05
         return sum;
     }
 
-    private static List<Button> ParseButtons(string input)
+    // space-delimited "[token]"s; trim brackets and the trailing newline
+    private static List<Button> ParseButtons()
     {
-        List<Button> buttons = new();
-        foreach (Match match in Regex.Matches(input, @"\[(?<button>[^\]]+)\]\s?"))
-            buttons.Add(Button.Parse(match.Groups["button"].Value));
+        List<Button> buttons = [];
+        using var stream = EmbeddedResource.day05_txt.GetStream();
+        var tokens = stream.Enumerate(stackalloc byte[16], ' ');
+        foreach (var token in tokens)
+            buttons.Add(Button.Parse(token.Span.Trim("[]\n")));
 
         return buttons;
     }
 
     private union Button(Append, Multiply, Divide, Replace, Oct, Bksp) // yay! discriminated union
     {
-        public static Button Parse(string text) => text switch
+        public static Button Parse(ReadOnlySpan<char> text) => text switch
         {
             "oct" => new Oct(),
             "bksp" => new Bksp(),
