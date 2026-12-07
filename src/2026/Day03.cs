@@ -61,7 +61,7 @@ public sealed class Day03
     }
 }
 
-internal static class GridExtensions
+file static class GridExtensions
 {
     extension(List<BitArray> grid)
     {

@@ -70,7 +70,7 @@ public sealed class Day06
     }
 }
 
-internal static class DictionaryExtensions
+file static class DictionaryExtensions
 {
     extension(Dictionary<int, Stack<int>> map)
     {
