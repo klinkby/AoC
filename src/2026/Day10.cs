@@ -12,8 +12,8 @@ public sealed class Day10
     internal const char Wall = '#';
     private static readonly Size[] Directions = [new(0, -1), new(1, 0), new(0, 1), new(-1, 0)];
 
-    [Theory, InlineData(48384)]
-    public void Puzzle1(int expected)
+    [Theory, InlineData(39009484800L)]
+    public void Puzzle1(long expected)
     {
         using var reader = EmbeddedResource.day10_txt.GetReader();
         long sum = 1L;
